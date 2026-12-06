@@ -6,7 +6,7 @@ The project is unofficial and is not affiliated with Archive of Our Own, the Org
 
 ## Video tutorial
 
-[Watch the step-by-step installation guide on YouTube](https://www.youtube.com/)
+[Watch the step-by-step installation guide on YouTube](https://www.youtube.com/watch?v=hTQU9Ey82FI)
 
 The tutorial uses real AO3 data for an objective demonstration:
 
