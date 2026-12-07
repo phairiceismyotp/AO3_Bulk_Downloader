@@ -104,7 +104,9 @@
     #ao3-dl-modal .ao3-dl-author{color:var(--muted);font-size:12.5px;line-height:1.22}
     #ao3-dl-modal .ao3-dl-author strong{color:var(--text);font-weight:700}
     #ao3-dl-modal .ao3-dl-credit{margin-top:7px;color:var(--text);font-size:11px;font-style:italic;text-align:right}
-    #ao3-dl-modal .ao3-dl-credit a{color:inherit}
+    #ao3-dl-modal .ao3-dl-credit a{border-bottom:none;color:inherit;text-decoration:none}
+    #ao3-dl-modal .ao3-dl-credit a:hover{border-bottom:none}
+    @media(max-width:480px){#ao3-dl-modal .ao3-dl-header{align-items:stretch;flex-direction:column;gap:6px}#ao3-dl-modal .ao3-dl-title{white-space:normal;overflow-wrap:anywhere}#ao3-dl-modal .ao3-dl-actions{justify-content:flex-end;flex-wrap:wrap}}
   `;
 
   let rangeAnchor = null;
@@ -130,6 +132,8 @@
     closeUi();
     renderUi(works, page.title);
     fitBody();
+    queue.resizeHandler = fitBody;
+    window.addEventListener("resize", queue.resizeHandler);
     bindUi(works);
   }
 
@@ -293,7 +297,7 @@
       blockHeight($(".ao3-dl-credit", body));
     const availableHeight = window.innerHeight * 0.84 - header.offsetHeight;
 
-    body.style.maxHeight = `${Math.min(contentHeight + 2, availableHeight)}px`;
+    body.style.maxHeight = `${Math.min(contentHeight + 2, Math.max(0, availableHeight))}px`;
     body.style.overflow =
       cards.length > MAX_VISIBLE_CARDS || contentHeight > availableHeight
         ? "auto"
@@ -309,14 +313,23 @@
   }
 
   function selectRange(modal, box, isRangeClick) {
-    if (isRangeClick && rangeAnchor) {
+    if (isRangeClick && rangeAnchor && modal.contains(rangeAnchor)) {
       const boxes = getBoxes(modal);
-      const [start, end] = [rangeAnchor.dataset.index, box.dataset.index]
-        .map(Number)
-        .sort((left, right) => left - right);
+      const anchorIndex = Number(rangeAnchor.dataset.index);
+      const boxIndex = Number(box.dataset.index);
 
-      for (let index = start; index <= end; index += 1) {
-        boxes[index].checked = box.checked;
+      if (
+        Number.isInteger(anchorIndex) &&
+        Number.isInteger(boxIndex) &&
+        anchorIndex >= 0 &&
+        boxIndex >= 0 &&
+        anchorIndex < boxes.length &&
+        boxIndex < boxes.length
+      ) {
+        const [start, end] = [anchorIndex, boxIndex].sort((left, right) => left - right);
+        for (let index = start; index <= end; index += 1) {
+          boxes[index].checked = box.checked;
+        }
       }
     }
 
@@ -452,6 +465,11 @@
   function closeUi() {
     // Closing the modal only hides the interface; an active download queue
     // continues in the background until it finishes or is explicitly stopped.
+    rangeAnchor = null;
+    if (queue.resizeHandler) {
+      window.removeEventListener("resize", queue.resizeHandler);
+      queue.resizeHandler = null;
+    }
     byId(ID.overlay)?.remove();
     byId(ID.modal)?.remove();
   }
